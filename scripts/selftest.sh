@@ -470,6 +470,34 @@ if [ -d "$TOOL_DIR" ]; then
             else
                 bad "fussball2csv.awk: Ergebnisse im Titel falsch — erwartet '$f2c_soll', erhalten '$f2c_ist'"
             fi
+            # Ausgefallene Spiele: fussball.de schreibt "Ausfall" in die
+            # Ergebnisspalte. Ohne Patch 5 blieb so ein Spiel als normaler
+            # Termin stehen; erwartet wird das "ABGESAGT! " im Titel.
+            {
+                echo '<html><head><title>Titelverein Titelverein - FUSSBALL.DE</title></head><body><table><tbody>'
+                f2c_spiel 06.09.2026 15:00 2 1
+                printf '<tr class="row-headline visible-small">\n<td colspan="7">Sonntag, 13.09.2026 - 15:00 Uhr | Herren | Liga</td></tr>\n'
+                printf '<tr><td class="column-club"><div class="club-name">\nA-Stadt\n</div></td>\n'
+                printf '<td class="column-club"><div class="club-name">\nTitelverein\n</div></td>\n'
+                printf '<td class="column-score">\n<a href="https://www.fussball.de/spiel/x/-/spiel/EFGH"><span class="info-text">Ausfall</span></a>\n</td></tr>\n'
+                printf '<tr class="row-headline visible-small">\n<td colspan="7">Sonntag, 20.09.2026 - 15:00 Uhr | Herren | Liga</td></tr>\n'
+                printf '<tr><td class="column-club"><div class="club-name">\nAusfallhausen\n</div></td>\n'
+                printf '<td class="column-club"><div class="club-name">\nTitelverein\n</div></td>\n'
+                printf '<td class="column-score">\n<a href="https://www.fussball.de/spiel/x/-/spiel/IJKL">\nAusfall\n</a>\n</td></tr>\n'
+                f2c_spiel 27.09.2026 15:00 1 1
+                echo '</tbody></table></body></html>'
+            } > "$f2c_tmp/ausfall.html"
+            rm -f "$f2c_tmp/out.ics"
+            ( cd "$TOOL_DIR" && gawk -f fussball2csv.awk -v csvfile="$f2c_tmp/out.ics" \
+                  -v style=ICS -v Heute=202609291200 "$f2c_tmp/ausfall.html" ) >/dev/null 2>&1
+            f2c_ist=$(grep '^SUMMARY:' "$f2c_tmp/out.ics" 2>/dev/null \
+                | sed 's/^SUMMARY:\(ABGESAGT! \)\{0,1\}.*/[\1]/' | tr '\n' ' ')
+            f2c_soll='[] [ABGESAGT! ] [ABGESAGT! ] [] '
+            if [ "$f2c_ist" = "$f2c_soll" ]; then
+                ok "fussball2csv.awk: ausgefallene Spiele ('Ausfall') werden als ABGESAGT markiert"
+            else
+                bad "fussball2csv.awk: 'Ausfall' nicht erkannt — erwartet '$f2c_soll', erhalten '$f2c_ist'"
+            fi
             rm -rf "$f2c_tmp"
         else
             warn "gawk fehlt — Funktionstest für 'Ergebnis nur nach Anpfiff' übersprungen."

@@ -9,8 +9,9 @@ externen Quellen nachgeladen.
 
 SpielplanOffline ist für macOS geschrieben. Drei Stellen funktionieren unter
 Debian/Ubuntu nicht und sind hier **lokal gepatcht** (zwei in `runscript.awk`,
-eine in `iconv.perl`). Ein vierter Patch in `fussball2csv.awk` hält
-Platzhalter von fussball.de aus den Termintiteln heraus. Alle vier Patches sind
+eine in `iconv.perl`). Zwei weitere Patches in `fussball2csv.awk` halten
+Platzhalter von fussball.de aus den Termintiteln heraus und erkennen
+ausgefallene Spiele. Alle fünf Patches sind
 im Quelltext mit `LOKALER PATCH (fussballcal)` kommentiert und werden von
 `scripts/selftest.sh` geprüft.
 
@@ -94,6 +95,24 @@ Nicht gelöst ist damit, dass die Platzhalter weiterhin mit in die OCR gehen:
 ein echtes Ergebnis kann durch die Verschiebung gelegentlich falsch gelesen
 werden oder als `(?:?)` erscheinen.
 
+### 5. `fussball2csv.awk` — „Ausfall“ gilt als abgesagt
+
+Abgesagte Spiele bleiben im Kalender stehen und bekommen `ABGESAGT! ` vor den
+Titel (`ignoriereAbgesagt=0` in `scripts/update_all.sh`). Ganz herauszunehmen
+wäre schlechter: Abonnenten, deren Kalender-App einen verschwundenen Termin
+nicht löscht, sähen dann weiter den alten, unveränderten Eintrag.
+
+Erkannt hat das Tool bisher nur „abgesagt“, „Abse.“ und „Absetzung“.
+fussball.de schreibt bei ausgefallenen Spielen inzwischen aber „Ausfall“ in die
+Ergebnisspalte — das Spiel blieb dann als ganz normaler Termin stehen. Der Patch
+wertet „Ausfall“ ebenfalls als abgesagt, und zwar nur, wenn das Wort allein in
+einem Tag oder auf einer Zeile steht (ein Vereinsname wie „Ausfallhausen“ löst
+nichts aus).
+
+Fällt die Markierung später wieder weg (Spiel neu angesetzt), verschwindet auch
+das `ABGESAGT! ` aus dem Titel; ein neues Datum übernimmt der Termin, solange
+fussball.de die Spiel-ID (= UID) beibehält.
+
 ## Auf eine neuere Version aktualisieren
 
 Fussball.de ändert Layout/Font-Obfuskation regelmäßig; wenn die ICS-Erzeugung
@@ -128,7 +147,7 @@ schreibt dazu:
 > nichtkommerziellen (Amateurvereine) und privaten Bereich mit einem kurzen
 > Dankeschön frei benutzt werden.
 
-Dieses Verzeichnis liegt deshalb unverändert-in-der-Sache (bis auf die vier
+Dieses Verzeichnis liegt deshalb unverändert-in-der-Sache (bis auf die fünf
 oben dokumentierten lokalen Patches) mit im Repo — und der Dank geht an den
 Autor: ohne sein `gawk`-Skript gäbe es fussballcal nicht.
 
