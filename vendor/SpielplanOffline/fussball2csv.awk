@@ -271,6 +271,13 @@ function compactifyclubname(Name){
 /class=.info-text.[>]Abse[.]/{abgesagt=True; if (ignoriereAbgesagt) ignore=True}
 /class=.info-text.[>]Absetzung/{abgesagt=True; if (ignoriereAbgesagt) ignore=True}
 /class=.info-text.[>]ABSETZUNG/{abgesagt=True; if (ignoriereAbgesagt) ignore=True}
+#LOKALER PATCH (fussballcal): "Ausfall" gilt als abgesagt.
+#fussball.de schreibt bei ausgefallenen Spielen inzwischen "Ausfall" in die
+#Ergebnisspalte statt "abgesagt"/"Absetzung". Ohne diese Zeile blieb so ein
+#Spiel als ganz normaler Termin im Kalender stehen. Erkannt wird das Wort nur
+#als alleiniger Inhalt eines Tags oder einer Zeile, nicht irgendwo im Text.
+/[>][ \t]*[Aa][Uu][Ss][Ff][Aa][Ll][Ll][ \t]*[<]/ {abgesagt=True; if (ignoriereAbgesagt) ignore=True}
+/^[ \t]*[Aa][Uu][Ss][Ff][Aa][Ll][Ll][ \t]*$/ {abgesagt=True; if (ignoriereAbgesagt) ignore=True}
 /class=.info-text.[>][Ss]pielfrei/{spielfrei=True; ignore=True}
 
 #<div class="match-teams"><span class="team-home">Viktoria Gruhlwerk</span><span class="colon"> - </span><span class="team-away">SpVg Frechen 20 2</span></div>
