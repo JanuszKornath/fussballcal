@@ -99,10 +99,13 @@ Kette ist der empfindliche Teil des Aufbaus — siehe
 [Fehlersuche](#fehlersuche-keine-datums-zeitangaben-im-kalender).
 
 Drei Stellen des Tools funktionieren unter Debian/Ubuntu nicht und sind in
-`vendor/` **lokal gepatcht**; ein vierter Patch in `fussball2csv.awk` übernimmt
-ein Ergebnis erst nach dem Anpfiff in den Termintitel, weil fussball.de bei
-kommenden Spielen Platzhalter liefert, die die OCR von Lauf zu Lauf anders
-liest (Details zu allen vieren: `vendor/README.md`). Nach einem Update von
+`vendor/` **lokal gepatcht**. Zwei weitere Patches betreffen `fussball2csv.awk`:
+Der vierte übernimmt ein Ergebnis erst nach dem Anpfiff in den Termintitel, weil
+fussball.de bei kommenden Spielen Platzhalter liefert, die die OCR von Lauf zu
+Lauf anders liest. Der fünfte wertet „Ausfall“ in der Ergebnisspalte als
+Absage — abgesagte Spiele bleiben im Kalender stehen und bekommen
+`ABGESAGT! ` vor den Titel (`ignoriereAbgesagt=0` in `update_all.sh`).
+Details zu allen fünf: `vendor/README.md`. Nach einem Update von
 SpielplanOffline müssen die Patches erneut angewendet werden.
 
 Der Aufruf erfolgt **nicht** über `--flags`, sondern über eine gesourcte
@@ -1056,7 +1059,8 @@ Kein Fehler ist dagegen `(?:?)` im Titel eines Spiels: Der vierte Vendor-Patch
 (`fussball2csv.awk`, „Ergebnis nur nach Anpfiff") übernimmt ein Ergebnis erst,
 wenn der Anpfiff vorbei ist und die OCR auf beiden Seiten eine Ziffer liest.
 Vorher lieferte fussball.de Platzhalter, aus denen von Lauf zu Lauf andere
-Scheinergebnisse wurden. Auch diesen Patch prüft der Selbsttest.
+Scheinergebnisse wurden. Auch diesen Patch prüft der Selbsttest, ebenso den
+fünften, der ausgefallene Spiele („Ausfall“) als `ABGESAGT! ` markiert.
 
 **Auswirkung auf den veröffentlichten Kalender** — `update_all.sh` prüft jede
 frisch erzeugte `.ics`, bevor sie nach `/var/www/fussballcal/ics/` wandert
